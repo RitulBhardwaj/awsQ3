@@ -1,0 +1,37 @@
+Brief Explanation of High Availability Architecture and Traffic Flow
+
+Your architecture is designed to keep the application running even if one availability zone (AZ) or one instance fails. It uses multiple subnets, an Application Load Balancer (ALB), and an Auto Scaling Group (ASG) to distribute traffic and automatically replace failed instances.
+
+High Availability Architecture
+
+Public Subnets
+These subnets contain the Internet-facing ALB. The ALB is the only component exposed to the public internet.
+
+Private Subnets
+EC2 instances are deployed inside private subnets. They do not have public IPs, which increases security. They access the internet only via a NAT Gateway when they need updates or packages.
+
+Application Load Balancer (ALB)
+The ALB receives incoming requests from users. It checks instance health and evenly distributes traffic across EC2 instances in different AZs.
+
+Auto Scaling Group (ASG)
+The ASG launches EC2 instances in multiple AZs to ensure high availability.
+If an instance fails health checks or load increases, the ASG automatically replaces or adds instances.
+
+NAT Gateway
+EC2 instances in private subnets route outbound traffic through the NAT Gateway for software updates without exposing themselves to the public internet.
+
+Traffic Flow (Step-by-Step)
+
+A user sends a request to the ALB DNS name from the internet.
+
+The request reaches the ALB hosted in public subnets.
+
+The ALB forwards the request to its target group, which contains EC2 instances running in private subnets.
+
+Only traffic from the ALB security group is allowed to reach the EC2 instances (secure inbound flow).
+
+The EC2 instance processes the request and sends the response back to the ALB.
+
+The ALB returns the response to the user over the internet.
+
+If an EC2 instance becomes unhealthy, the ALB marks it as failed and the ASG launches a new instance in another AZ to maintain availability.
